@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
+  extractGeminiKeyFromRequest,
+  GEMINI_KEY_REQUIRED_ERROR,
+  GEMINI_KEY_REQUIRED_MESSAGE,
   getGeminiClient,
   getGeminiModel,
   MissingGeminiKeyError,
@@ -53,7 +56,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ problem, cached: true });
     }
 
-    const ai = getGeminiClient();
+    const customApiKey = extractGeminiKeyFromRequest(request);
+    const ai = getGeminiClient(customApiKey);
     const prompt = `Generate a complete, accurate LeetCode-style coding interview problem for:
 Title: "${problem.title}"
 Difficulty: "${problem.difficulty}"
@@ -127,8 +131,8 @@ Important rules:
   } catch (error) {
     if (error instanceof MissingGeminiKeyError) {
       return NextResponse.json(
-        { error: error.message, code: "MISSING_GEMINI_KEY" },
-        { status: 400 }
+        { error: GEMINI_KEY_REQUIRED_ERROR, message: GEMINI_KEY_REQUIRED_MESSAGE },
+        { status: 401 }
       );
     }
     return NextResponse.json(

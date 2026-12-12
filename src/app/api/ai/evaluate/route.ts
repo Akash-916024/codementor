@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
+  extractGeminiKeyFromRequest,
   getGeminiClient,
   getGeminiModel,
-  isGeminiConfigured,
+  hasGeminiKey,
   parseGeminiJson,
 } from "@/lib/gemini";
 
@@ -54,9 +55,10 @@ export async function POST(request: NextRequest) {
     const speedBonus = runtimeMs > 0 && runtimeMs < 250 ? 15 : runtimeMs < 600 ? 10 : 5;
     let evaluation: EvaluationPayload | null = null;
 
-    if (isGeminiConfigured()) {
+    const customApiKey = extractGeminiKeyFromRequest(request);
+    if (hasGeminiKey(customApiKey)) {
       try {
-        const ai = getGeminiClient();
+        const ai = getGeminiClient(customApiKey);
         const prompt = `Analyze this coding interview submission for "${problem.title}" (${problem.difficulty}).
 Language: ${language}
 Tests Passed: ${passedTests}/${totalTests}

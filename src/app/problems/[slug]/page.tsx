@@ -21,6 +21,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { API_KEY_CHANGED_EVENT, getGeminiHeaders, openApiKeyModal } from "@/lib/byok";
 
 const MonacoEditor = dynamic(() => import("@monaco-editor/react"), {
   ssr: false,
@@ -170,7 +171,10 @@ export default function ProblemWorkspacePage() {
         setGenerating(true);
         const genRes = await fetch("/api/problem/generate", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            ...getGeminiHeaders(),
+          },
           body: JSON.stringify({ slug }),
         });
         const genData = await genRes.json();
@@ -184,7 +188,10 @@ export default function ProblemWorkspacePage() {
             tutorMessages: p.tutorMessages,
           };
         } else {
-          setApiError(genData.error || "Could not generate problem details.");
+          if (genRes.status === 401 && genData.error === "GEMINI_API_KEY_REQUIRED") {
+            openApiKeyModal();
+          }
+          setApiError(genData.message || genData.error || "Could not generate problem details.");
         }
       }
 
@@ -208,6 +215,16 @@ export default function ProblemWorkspacePage() {
   useEffect(() => {
     loadProblem();
   }, [loadProblem]);
+
+  useEffect(() => {
+    const onKeyChanged = () => {
+      if (problem && !problem.isGenerated) {
+        loadProblem();
+      }
+    };
+    window.addEventListener(API_KEY_CHANGED_EVENT, onKeyChanged);
+    return () => window.removeEventListener(API_KEY_CHANGED_EVENT, onKeyChanged);
+  }, [problem, loadProblem]);
 
   const handleResetCode = () => {
     if (!problem?.starterCodeJson) return;
@@ -256,7 +273,10 @@ export default function ProblemWorkspacePage() {
         );
         const evalRes = await fetch("/api/ai/evaluate", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            ...getGeminiHeaders(),
+          },
           body: JSON.stringify({
             slug: problem.slug,
             language,
@@ -310,7 +330,10 @@ export default function ProblemWorkspacePage() {
     try {
       const res = await fetch("/api/ai/tutor", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...getGeminiHeaders(),
+        },
         body: JSON.stringify({
           slug: problem.slug,
           language,
@@ -321,7 +344,10 @@ export default function ProblemWorkspacePage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setApiError(data.error || "Tutor request failed");
+        if (res.status === 401 && data.error === "GEMINI_API_KEY_REQUIRED") {
+          openApiKeyModal();
+        }
+        setApiError(data.message || data.error || "Tutor request failed");
         return;
       }
 

@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
+  extractGeminiKeyFromRequest,
+  GEMINI_KEY_REQUIRED_ERROR,
+  GEMINI_KEY_REQUIRED_MESSAGE,
   getGeminiClient,
   getGeminiModel,
   MissingGeminiKeyError,
@@ -82,7 +85,8 @@ export async function POST(request: NextRequest) {
       }
 
       const options = JSON.parse(q.optionsJson) as string[];
-      const ai = getGeminiClient();
+      const customApiKey = extractGeminiKeyFromRequest(request);
+      const ai = getGeminiClient(customApiKey);
 
       const prompt = `You are an expert technical interview & aptitude coach.
 Category: ${q.category} (${q.difficulty})
@@ -163,8 +167,8 @@ Return ONLY valid JSON (no markdown fences):
   } catch (error) {
     if (error instanceof MissingGeminiKeyError) {
       return NextResponse.json(
-        { error: error.message, code: "MISSING_GEMINI_KEY" },
-        { status: 400 }
+        { error: GEMINI_KEY_REQUIRED_ERROR, message: GEMINI_KEY_REQUIRED_MESSAGE },
+        { status: 401 }
       );
     }
     return NextResponse.json(

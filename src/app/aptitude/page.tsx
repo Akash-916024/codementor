@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { getGeminiHeaders, openApiKeyModal } from "@/lib/byok";
 
 interface AptitudeItem {
   id: number;
@@ -306,7 +307,10 @@ export default function AptitudePage() {
     try {
       const res = await fetch("/api/aptitude", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...getGeminiHeaders(),
+        },
         body: JSON.stringify({
           action: "explain",
           questionId: q.id,
@@ -315,7 +319,10 @@ export default function AptitudePage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setErrorMsg(data.error || "Failed to get Gemini explanation");
+        if (res.status === 401 && data.error === "GEMINI_API_KEY_REQUIRED") {
+          openApiKeyModal();
+        }
+        setErrorMsg(data.message || data.error || "Failed to get Gemini explanation");
         return;
       }
       setAiExplanations((prev) => ({

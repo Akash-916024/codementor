@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
+  extractGeminiKeyFromRequest,
+  GEMINI_KEY_REQUIRED_ERROR,
+  GEMINI_KEY_REQUIRED_MESSAGE,
   getGeminiClient,
   getGeminiModel,
   MissingGeminiKeyError,
@@ -44,7 +47,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Problem not found" }, { status: 404 });
     }
 
-    const ai = getGeminiClient();
+    const customApiKey = extractGeminiKeyFromRequest(request);
+    const ai = getGeminiClient(customApiKey);
     const userPromptText = userMessage?.trim()
       ? userMessage.trim()
       : "Analyze my current code and test results. Help me understand what went wrong and guide me toward the optimal approach.";
@@ -135,8 +139,8 @@ Return ONLY valid JSON (no markdown fences):
   } catch (error) {
     if (error instanceof MissingGeminiKeyError) {
       return NextResponse.json(
-        { error: error.message, code: "MISSING_GEMINI_KEY" },
-        { status: 400 }
+        { error: GEMINI_KEY_REQUIRED_ERROR, message: GEMINI_KEY_REQUIRED_MESSAGE },
+        { status: 401 }
       );
     }
     return NextResponse.json(
