@@ -1,0 +1,102 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Problem {
+  id              Int              @id @default(autoincrement())
+  leetcodeId      Int?
+  slug            String           @unique
+  title           String
+  difficulty      String
+  url             String
+  acceptance      Float?
+  maxFrequency    Float            @default(0)
+  description     String?
+  examplesJson    String?
+  constraintsJson String?
+  starterCodeJson String?
+  testCasesJson   String?
+  optimalTime     String?
+  optimalSpace    String?
+  isGenerated     Boolean          @default(false)
+  status          String           @default("Todo") // Todo | Attempted | Solved
+  bestScore       Int              @default(0)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  companies       CompanyProblem[]
+  submissions     Submission[]
+  tutorMessages   TutorMessage[]
+}
+
+model CompanyProblem {
+  id        Int     @id @default(autoincrement())
+  company   String
+  problemId Int
+  frequency Float   @default(0)
+  problem   Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  @@unique([company, problemId])
+  @@index([company])
+}
+
+model Submission {
+  id              Int      @id @default(autoincrement())
+  problemId       Int
+  language        String
+  code            String
+  status          String   // Accepted | Wrong Answer | Runtime Error | Compile Error
+  passedTests     Int
+  totalTests      Int
+  score           Int
+  runtimeMs       Int
+  timeComplexity  String?
+  spaceComplexity String?
+  optimalTime     String?
+  optimalSpace    String?
+  percentile      Int?
+  feedbackJson    String?
+  createdAt       DateTime @default(now())
+  problem         Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  @@index([problemId])
+}
+
+model TutorMessage {
+  id        Int      @id @default(autoincrement())
+  problemId Int
+  role      String   // user | assistant
+  content   String
+  codeDiff  String?
+  createdAt DateTime @default(now())
+  problem   Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  @@index([problemId])
+}
+
+model AptitudeQuestion {
+  id           Int      @id @default(autoincrement())
+  category     String   // Quantitative | Logical Reasoning | Verbal | DBMS | OS | CN | OOPs | SQL
+  difficulty   String   // Easy | Medium | Hard
+  question     String
+  optionsJson  String   // JSON string array of 4 options
+  correctIndex Int
+  explanation  String?
+  createdAt    DateTime @default(now())
+
+  @@index([category])
+}
+
+model AptitudeAttempt {
+  id           Int      @id @default(autoincrement())
+  category     String
+  score        Int
+  total        Int
+  timeSpentSec Int
+  answersJson  String
+  createdAt    DateTime @default(now())
+}

@@ -1,0 +1,74 @@
+{
+  "name": "codementor-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Full-stack interactive AI Interview Prep & Coding Platform powered by Google Gemini",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "db:push": "prisma db push",
+    "db:generate": "prisma generate",
+    "ingest": "tsx scripts/ingest-data.ts",
+    "electron:dev": "node electron/dev-runner.js",
+    "build:app": "npm run build && electron-builder"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "@monaco-editor/react": "^4.7.0",
+    "@prisma/client": "^6.6.0",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.487.0",
+    "next": "^15.3.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "tailwind-merge": "^3.2.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.0",
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "electron": "^35.1.5",
+    "electron-builder": "^26.0.12",
+    "prisma": "^6.6.0",
+    "tailwindcss": "^4.1.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  },
+  "build": {
+    "appId": "com.codementor.ai",
+    "productName": "CodeMentor AI",
+    "directories": {
+      "output": "dist-electron"
+    },
+    "files": [
+      "electron/**/*",
+      ".next/standalone/**/*",
+      ".next/static/**/*",
+      "public/**/*",
+      "prisma/dev.db",
+      "prisma/schema.prisma"
+    ],
+    "extraResources": [
+      {
+        "from": "prisma/dev.db",
+        "to": "prisma/dev.db"
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "public/icons/icon-512.png"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "public/icons/icon-512.png"
+    },
+    "linux": {
+      "target": "AppImage",
+      "icon": "public/icons/icon-512.png"
+    }
+  }
+}

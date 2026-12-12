@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+.venv/
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Electron builds
+dist-electron/
+
+# Environment & local DB
+.env
+.env.local
+.env.*.local
+prisma/*.db
+prisma/*.db-journal
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
+
+# Agent workspace files
+.agents/
+opencode.jsonc
+skills-lock.json
